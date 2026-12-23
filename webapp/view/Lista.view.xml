@@ -1,0 +1,115 @@
+<mvc:View
+    controllerName="sacde.prov.miscertificaciones.controller.Lista"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    displayBlock="true">
+    <Page id="pageLista" showHeader="false" enableScrolling="true" class="sacdePage">
+        <content>
+            <!-- CABECERA DE PÁGINA -->
+            <VBox class="sacdePageHeader">
+                <HBox alignItems="Center" wrap="Wrap">
+                    <Title id="titleLista" text="{i18n>listaTitulo}" level="H2" class="sacdePageTitle" />
+                    <Button id="btnVariante" text="{i18n>varianteLista}" type="Transparent" icon="sap-icon://slim-arrow-down" class="sapUiSmallMarginBegin" />
+                </HBox>
+            </VBox>
+
+            <!-- BARRA DE FILTROS -->
+            <VBox class="sacdeCard sacdeFilterCard">
+                <HBox alignItems="End" wrap="Wrap" class="sacdeFilterRow">
+                    <VBox class="sacdeFilterItem">
+                        <Label id="lblFechaPrestacion" text="{i18n>lblFechaPrestacion}" />
+                        <DateRangeSelection id="drsFechaPrestacion" width="16rem" displayFormat="dd/MM/yyyy" valueFormat="yyyy-MM-dd" />
+                    </VBox>
+                    <VBox class="sacdeFilterItem">
+                        <Label id="lblCertificacion" text="{i18n>colCertificacion}" />
+                        <Input id="inpCertificacion" width="14rem" placeholder="{i18n>placeholderBuscar}" />
+                    </VBox>
+                    <VBox class="sacdeFilterItem">
+                        <Label id="lblOCLista" text="{i18n>colOC}" />
+                        <Input id="inpOCLista" width="14rem" placeholder="{i18n>placeholderBuscar}" />
+                    </VBox>
+                    <VBox class="sacdeFilterItem">
+                        <Label id="lblEstadoLista" text="{i18n>colEstado}" />
+                        <Select id="selEstadoLista" selectedKey="" forceSelection="false" width="10rem">
+                            <core:Item id="itemEstadoTodos" key="" text="{i18n>filterEstadoTodos}" />
+                            <core:Item id="itemEstadoBorrador" key="Borrador" text="{i18n>estadoBorrador}" />
+                            <core:Item id="itemEstadoEnRevision" key="EnRevision" text="{i18n>estadoEnRevision}" />
+                            <core:Item id="itemEstadoAprobada" key="Aprobada" text="{i18n>estadoAprobada}" />
+                            <core:Item id="itemEstadoRechazada" key="Rechazada" text="{i18n>estadoRechazada}" />
+                            <core:Item id="itemEstadoErrorSAP" key="ErrorSAP" text="{i18n>estadoErrorSAP}" />
+                        </Select>
+                    </VBox>
+                    <VBox class="sacdeFilterItem">
+                        <Label id="lblSolicitante" text="{i18n>colSolicitante}" />
+                        <Input id="inpSolicitante" width="14rem" placeholder="{i18n>placeholderBuscar}" />
+                    </VBox>
+                    <Button id="btnIrLista" text="{i18n>btnIr}" type="Emphasized" press=".onFiltrar" class="sacdeFilterItem" />
+                    <Button id="btnAdaptarLista" text="{i18n>btnAdaptarFiltros}" type="Transparent" class="sacdeFilterItem" />
+                </HBox>
+            </VBox>
+
+            <!-- TABLA -->
+            <VBox class="sacdeCard sacdeTableCard">
+                <Table id="tablaSolicitudes"
+                    items="{
+                        path: '/Solicitudes',
+                        parameters: { $select: 'ID,numero,ebeln,proveedor,estado,estadoVisible,periodoDesde,periodoHasta,motivoRechazo,version', $expand: 'posiciones($expand=lineas)' },
+                        sorter: { path: 'numero', descending: true }
+                    }"
+                    growing="true" growingThreshold="30"
+                    noDataText="{i18n>sinSolicitudes}"
+                    mode="None">
+                    <headerToolbar>
+                        <OverflowToolbar id="tbSolicitudes" class="sacdeTableToolbar">
+                            <Title id="titleSolicitudes" text="{i18n>tablaSolicitudesTitulo}" />
+                            <ToolbarSpacer />
+                            <Button id="btnExportarLista" icon="sap-icon://download" tooltip="{i18n>btnExportar}" type="Transparent" press=".onExportar" />
+                            <Button id="btnConfigurarLista" icon="sap-icon://action-settings" tooltip="{i18n>btnConfigurar}" type="Transparent" press=".onConfigurar" />
+                            <Button id="btnActualizarLista" icon="sap-icon://refresh" tooltip="{i18n>btnActualizar}" press=".onActualizar" />
+                        </OverflowToolbar>
+                    </headerToolbar>
+                    <columns>
+                        <Column id="colCertificacion"><Text text="{i18n>colCertificacion}" /></Column>
+                        <Column id="colOC" minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colOC}" /></Column>
+                        <Column id="colPeriodo" minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colPeriodo}" /></Column>
+                        <Column id="colEstadoTabla"><Text text="{i18n>colEstado}" /></Column>
+                        <Column id="colHES" minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colHES}" /></Column>
+                        <Column id="colMonto" hAlign="End" minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colMonto}" /></Column>
+                        <Column id="colSolicitante" minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colSolicitante}" /></Column>
+                        <Column id="colAcciones" hAlign="Center" width="4rem"><Text text="{i18n>colAcciones}" /></Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem id="itemSolicitud" type="Inactive">
+                            <cells>
+                                <Text text="{numero}" />
+                                <Text text="{ebeln}" />
+                                <Text text="{path: '', formatter: '.formatPeriodo'}" />
+                                <VBox>
+                                    <ObjectStatus
+                                        text="{estadoVisible}"
+                                        state="{= ${estado} === 'Aprobada' ? 'Success' : (${estado} === 'Rechazada' || ${estado} === 'ErrorSAP') ? 'Error' : ${estado} === 'EnRevision' ? 'Warning' : 'Information' }" />
+                                    <Text text="{motivoRechazo}" visible="{= !!${motivoRechazo} }" class="sacdeMotivoRechazo" />
+                                </VBox>
+                                <Text text="{path: 'posiciones', formatter: '.formatNroHES'}" />
+                                <Text text="{path: 'posiciones', formatter: '.formatMontoTotal'}" />
+                                <Text text="{proveedor}" />
+                                <MenuButton id="btnMenuAcciones" icon="sap-icon://overflow" type="Transparent" menuPosition="BottomEdge">
+                                    <menu>
+                                        <Menu itemSelected=".onAccionSeleccionada">
+                                            <items>
+                                                <MenuItem id="miVerMotivo" text="{i18n>accVerMotivo}" icon="sap-icon://message-warning" visible="{= ${estado} === 'Rechazada' }" />
+                                                <MenuItem id="miCorregir" text="{i18n>accCorregir}" icon="sap-icon://edit" />
+                                                <MenuItem id="miClonar" text="{i18n>accClonar}" icon="sap-icon://copy" />
+                                            </items>
+                                        </Menu>
+                                    </menu>
+                                </MenuButton>
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

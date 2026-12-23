@@ -1,0 +1,59 @@
+{
+    "_version": "2.0.0",
+    "sap.app": {
+        "id": "sacde.prov.miscertificaciones",
+        "type": "application",
+        "i18n": "i18n/i18n.properties",
+        "title": "{{appTitle}}",
+        "description": "{{appDescription}}",
+        "applicationVersion": { "version": "0.1.0" },
+        "dataSources": {
+            "mainService": {
+                "uri": "/proveedor/",
+                "type": "OData",
+                "settings": { "odataVersion": "4.0" }
+            }
+        }
+    },
+    "sap.ui": {
+        "technology": "UI5",
+        "deviceTypes": { "desktop": true, "tablet": true, "phone": true }
+    },
+    "sap.ui5": {
+        "contentDensities": { "compact": true, "cozy": true },
+        "rootView": { "viewName": "sacde.prov.miscertificaciones.view.App", "type": "XML", "id": "app" },
+        "dependencies": {
+            "minUI5Version": "1.136.0",
+            "libs": { "sap.m": {}, "sap.ui.core": {}, "sap.f": {} }
+        },
+        "models": {
+            "i18n": {
+                "type": "sap.ui.model.resource.ResourceModel",
+                "settings": { "bundleName": "sacde.prov.miscertificaciones.i18n.i18n" }
+            },
+            "": {
+                "dataSource": "mainService",
+                "settings": { "operationMode": "Server", "autoExpandSelect": true, "earlyRequests": true }
+            }
+        },
+        "resources": {
+            "css": [ { "uri": "css/style.css" } ]
+        },
+        "routing": {
+            "config": {
+                "routerClass": "sap.m.routing.Router",
+                "type": "View",
+                "viewType": "XML",
+                "path": "sacde.prov.miscertificaciones.view",
+                "controlId": "app",
+                "controlAggregation": "pages"
+            },
+            "routes": [
+                { "name": "Lista", "pattern": ":?query:", "target": "Lista" }
+            ],
+            "targets": {
+                "Lista": { "name": "Lista", "id": "lista" }
+            }
+        }
+    }
+}

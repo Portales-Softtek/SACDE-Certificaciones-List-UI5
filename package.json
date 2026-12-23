@@ -1,0 +1,24 @@
+{
+    "name": "sacde-certificaciones-list",
+    "version": "2.0.0",
+    "private": true,
+    "description": "Portal de proveedores: mis certificaciones de horas HES (SACDE).",
+    "keywords": [
+        "ui5",
+        "openui5",
+        "sapui5"
+    ],
+    "main": "webapp/index.html",
+    "dependencies": {},
+    "devDependencies": {
+        "@ui5/cli": "^4.0.0",
+        "@sap/ux-ui5-tooling": "1"
+    },
+    "scripts": {
+        "start": "ui5 serve --open index.html",
+        "start-local": "fiori run --config ./ui5-local.yaml --open index.html",
+        "start-dev": "fiori run --config ./ui5-dev.yaml --open index.html",
+        "start-qas": "fiori run --config ./ui5-qas.yaml --open index.html",
+        "build": "ui5 build --clean-dest --dest dist"
+    }
+}

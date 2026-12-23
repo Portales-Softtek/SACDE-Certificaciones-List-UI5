@@ -1,0 +1,22 @@
+<mvc:View
+    controllerName="sacde.prov.miscertificaciones.controller.App"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:f="sap.f"
+    displayBlock="true">
+    <VBox id="vboxShell" height="100%" class="sacdeShell">
+        <f:ShellBar
+            id="shellBar"
+            title="{i18n>appDescription}"
+            secondTitle="{i18n>appTitle}"
+            showNavButton="false"
+            showCopilot="false"
+            showSearch="false"
+            showNotifications="false">
+            <f:profile>
+                <Avatar id="avatarUsuario" initials="PV" displaySize="XS" />
+            </f:profile>
+        </f:ShellBar>
+        <App id="app" class="sacdeApp" />
+    </VBox>
+</mvc:View>
