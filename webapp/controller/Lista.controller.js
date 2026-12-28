@@ -1,10 +1,15 @@
 sap.ui.define([
     "sap/ui/core/mvc/Controller",
     "sap/m/MessageBox",
+    "sap/m/Button",
+    "sap/m/ActionSheet",
     "sap/ui/model/Filter",
     "sap/ui/model/FilterOperator"
-], function (Controller, MessageBox, Filter, FilterOperator) {
+], function (Controller, MessageBox, Button, ActionSheet, Filter, FilterOperator) {
     "use strict";
+
+    /** URL base de la app Solicitud de certificación. Ajustar según despliegue (approuter/Work Zone). */
+    var URL_SOLICITUD = "../SACDE-Certificaciones-Solicitud-UI5/webapp/index.html";
 
     return Controller.extend("sacde.prov.miscertificaciones.controller.Lista", {
 
@@ -60,37 +65,85 @@ sap.ui.define([
             this.byId("tablaSolicitudes").getBinding("items").filter(aFiltros);
         },
 
-        /** Acción seleccionada en el menú de una fila. */
-        onAccionSeleccionada: function (oEvent) {
-            var oItem = oEvent.getParameter("item");
-            var oMenuButton = oEvent.getSource().getParent();
-            var oCtx = oMenuButton.getBindingContext();
+        /** Abre un ActionSheet con las acciones disponibles según el estado de la fila. */
+        onAbrirAcciones: function (oEvent) {
+            var oBtn = oEvent.getSource();
+            var oCtx = oBtn.getBindingContext();
             var oSol = oCtx.getObject();
-            var sId = oItem.getId();
+            var aBotones = [];
 
-            if (sId.indexOf("miVerMotivo") !== -1) {
-                this._verMotivo(oSol);
-            } else if (sId.indexOf("miCorregir") !== -1) {
-                this._navegarAClonacion(oSol, "corregir");
-            } else if (sId.indexOf("miClonar") !== -1) {
-                this._navegarAClonacion(oSol, "clonar");
+            if (oSol.estado === "Borrador") {
+                aBotones.push(new Button({
+                    text: this._texto("accEditarBorrador"),
+                    icon: "sap-icon://edit",
+                    press: this._onEditarBorrador.bind(this, oSol)
+                }));
             }
+
+            if (oSol.estado === "Rechazada") {
+                aBotones.push(new Button({
+                    text: this._texto("accVerMotivo"),
+                    icon: "sap-icon://message-warning",
+                    press: this._onVerMotivo.bind(this, oSol)
+                }));
+                aBotones.push(new Button({
+                    text: this._texto("accCorregir"),
+                    icon: "sap-icon://edit",
+                    press: this._onCorregir.bind(this, oSol)
+                }));
+                aBotones.push(new Button({
+                    text: this._texto("accClonar"),
+                    icon: "sap-icon://copy",
+                    press: this._onClonar.bind(this, oSol)
+                }));
+            }
+
+            if (aBotones.length === 0) {
+                aBotones.push(new Button({
+                    text: this._texto("accVerDetalle"),
+                    icon: "sap-icon://show",
+                    press: this._onVerDetalle.bind(this, oSol)
+                }));
+            }
+
+            var oActionSheet = new ActionSheet({
+                placement: "Bottom",
+                buttons: aBotones,
+                afterClose: function () {
+                    oActionSheet.destroy();
+                }
+            });
+            this.getView().addDependent(oActionSheet);
+            oActionSheet.openBy(oBtn);
         },
 
-        _verMotivo: function (oSol) {
+        _onVerMotivo: function (oSol) {
             MessageBox.information(oSol.motivoRechazo || this._texto("sinMotivo"));
         },
 
+        /** Navega a Solicitud-UI5 en modo edición de borrador. */
+        _onEditarBorrador: function (oSol) {
+            this._abrirSolicitud("#/Editar/" + encodeURIComponent(oSol.ID), null);
+        },
+
+        /** Corregir una rechazada = clonar sus datos para crear un nuevo borrador. */
+        _onCorregir: function (oSol) {
+            this._navegarAClonacion(oSol, "corregir");
+        },
+
+        /** Clonar = mismo comportamiento que corregir: copiar datos a un nuevo borrador. */
+        _onClonar: function (oSol) {
+            this._navegarAClonacion(oSol, "clonar");
+        },
+
         _navegarAClonacion: function (oSol, sAccion) {
-            // TODO: cross-app navigation a SACDE-Certificaciones-Solicitud-UI5.
-            // Se preparan los datos de clonación para que la app de solicitud los reciba.
             var mDatos = {
                 id: oSol.ID,
                 ebeln: oSol.ebeln,
                 periodoDesde: oSol.periodoDesde,
                 periodoHasta: oSol.periodoHasta,
-                identificacion: oSol.numero || "",
-                referencia: "",
+                identificacion: oSol.identificacion || oSol.numero || "",
+                referencia: oSol.referencia || "",
                 observacion: "",
                 accion: sAccion,
                 posiciones: (oSol.posiciones || []).map(function (p) {
@@ -104,21 +157,23 @@ sap.ui.define([
                 })
             };
 
-            try {
-                sessionStorage.setItem("hes_clonacion", JSON.stringify(mDatos));
-            } catch (e) {
-                // Ignorar errores de sessionStorage (modo privado, etc.)
-            }
+            this._abrirSolicitud("#/Solicitud", mDatos);
+        },
 
-            MessageBox.information(
-                this._texto("navegacionCrossApp").replace("{0}", sAccion),
-                {
-                    onClose: function () {
-                        // URL relativa al mismo dominio/approuter. Ajustar en el despliegue real.
-                        window.open("../SACDE-Certificaciones-Solicitud-UI5/webapp/index.html", "_blank");
-                    }
+        _onVerDetalle: function (oSol) {
+            MessageBox.information(this._texto("detallePendiente").replace("{0}", oSol.numero || oSol.ID));
+        },
+
+        /** Abre Solicitud-UI5 pasando datos por sessionStorage (mismo dominio). */
+        _abrirSolicitud: function (sHash, mDatos) {
+            if (mDatos) {
+                try {
+                    sessionStorage.setItem("hes_clonacion", JSON.stringify(mDatos));
+                } catch (e) {
+                    // Ignorar errores de sessionStorage (modo privado, etc.)
                 }
-            );
+            }
+            window.open(URL_SOLICITUD + sHash, "_blank");
         },
 
         /** Formatea el período como dd/MM/yyyy - dd/MM/yyyy. */

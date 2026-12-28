@@ -94,17 +94,7 @@
                                 <Text text="{path: 'posiciones', formatter: '.formatNroHES'}" />
                                 <Text text="{path: 'posiciones', formatter: '.formatMontoTotal'}" />
                                 <Text text="{proveedor}" />
-                                <MenuButton id="btnMenuAcciones" icon="sap-icon://overflow" type="Transparent" menuPosition="BottomEdge">
-                                    <menu>
-                                        <Menu itemSelected=".onAccionSeleccionada">
-                                            <items>
-                                                <MenuItem id="miVerMotivo" text="{i18n>accVerMotivo}" icon="sap-icon://message-warning" visible="{= ${estado} === 'Rechazada' }" />
-                                                <MenuItem id="miCorregir" text="{i18n>accCorregir}" icon="sap-icon://edit" />
-                                                <MenuItem id="miClonar" text="{i18n>accClonar}" icon="sap-icon://copy" />
-                                            </items>
-                                        </Menu>
-                                    </menu>
-                                </MenuButton>
+                                <Button id="btnAcciones" icon="sap-icon://overflow" type="Transparent" press=".onAbrirAcciones" />
                             </cells>
                         </ColumnListItem>
                     </items>
