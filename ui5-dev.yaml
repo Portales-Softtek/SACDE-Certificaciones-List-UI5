@@ -16,9 +16,9 @@ server:
             - /test-resources
           url: https://ui5.sap.com
         backend:
-          # TODO: URL del CAP en DEV (pendiente de SACDE). Autenticación vía approuter/XSUAA.
+          # CAP desplegado en BTP (space softtek-dev). Autenticación vía approuter/XSUAA.
           - path: /proveedor
-            url: https://CAMBIAR-CAP-DEV.example.com
+            url: https://sociedad-argentina-de-construccion-y-desarrollo-estrate6c5c6d6e.cfapps.br10.hana.ondemand.com
     - name: fiori-tools-appreload
       afterMiddleware: compression
       configuration:
